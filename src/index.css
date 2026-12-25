@@ -100,6 +100,12 @@
     background: color-mix(in srgb, var(--brand) 24%, transparent);
     color: var(--foreground);
   }
+
+  input[type='search']::-webkit-search-cancel-button,
+  input[type='search']::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

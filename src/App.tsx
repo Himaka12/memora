@@ -1,5 +1,6 @@
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
+import { MemoryProvider } from '@/context/MemoryProvider'
 import { AddMemoryPage } from '@/pages/AddMemoryPage'
 import { CollectionsPage } from '@/pages/CollectionsPage'
 import { LibraryPage } from '@/pages/LibraryPage'
@@ -19,7 +20,11 @@ const router = createBrowserRouter([
 ])
 
 function App() {
-  return <RouterProvider router={router} />
+  return (
+    <MemoryProvider>
+      <RouterProvider router={router} />
+    </MemoryProvider>
+  )
 }
 
 export default App

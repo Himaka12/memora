@@ -12,7 +12,7 @@ export function BrandLogo({ className }: BrandLogoProps) {
       to="/"
       aria-label="MEMORA — home"
       className={cn(
-        'group inline-flex w-fit items-center gap-3 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-primary',
+        'group inline-flex min-h-11 w-fit items-center gap-3 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-primary',
         className,
       )}
     >

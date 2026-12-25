@@ -7,6 +7,10 @@ export type NavigationItem = {
   end?: boolean
 }
 
+export type CreatedMemoryLocationState = {
+  createdMemoryId: string
+}
+
 export const libraryNavigation: NavigationItem = {
   label: 'Library',
   to: '/',

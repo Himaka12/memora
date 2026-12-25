@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8f3e9" />
+      <stop offset="1" stop-color="#ebe2d4" />
+    </linearGradient>
+    <linearGradient id="chair-back" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d2ad92" />
+      <stop offset="1" stop-color="#bb9278" />
+    </linearGradient>
+    <linearGradient id="chair-seat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bd967c" />
+      <stop offset="1" stop-color="#a67f68" />
+    </linearGradient>
+    <linearGradient id="sunbeam" x1="490" y1="322" x2="490" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff7e4" stop-opacity=".75" />
+      <stop offset="1" stop-color="#fff7e4" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#wall)" />
+  <rect y="362" width="800" height="138" fill="#d9c7b0" />
+  <path d="M0 362H800" stroke="#c7b299" stroke-width="2" />
+
+  <circle cx="606" cy="184" r="138" fill="#f8e7b9" opacity=".22" />
+  <rect x="494" y="42" width="236" height="290" rx="18" fill="#d9c7b1" />
+  <rect x="504" y="52" width="216" height="270" rx="10" fill="#f5ead4" />
+  <rect x="514" y="62" width="196" height="250" rx="5" fill="#f4e6cb" />
+  <path
+    d="M514 269 C566 244 624 252 710 269 V312 H514Z"
+    fill="#cec9a9"
+    opacity=".78"
+  />
+  <path d="M514 277 C584 259 643 267 710 285" fill="none" stroke="#b4b393" stroke-width="2" opacity=".5" />
+  <rect x="611" y="60" width="5" height="254" fill="#d1bea6" />
+  <rect x="513" y="184" width="198" height="5" fill="#d1bea6" />
+  <rect x="504" y="52" width="216" height="270" rx="10" fill="none" stroke="#cab79f" stroke-width="4" />
+  <path d="M729 352 H775 V369 H729Z" fill="#d1bea6" />
+
+  <path d="M512 322 L712 322 L638 500 L308 500Z" fill="url(#sunbeam)" />
+  <ellipse cx="342" cy="458" rx="292" ry="55" fill="#eadcc8" opacity=".75" />
+  <ellipse cx="342" cy="458" rx="250" ry="38" fill="none" stroke="#d8c7b2" stroke-width="2" opacity=".7" />
+
+  <circle cx="109" cy="193" r="90" fill="#f6dfa7" opacity=".28" />
+  <circle cx="109" cy="193" r="58" fill="#f6dfa7" opacity=".22" />
+  <g>
+    <path d="M67 186 Q110 140 153 186 L141 234 Q110 242 79 234Z" fill="#e8c889" />
+    <path d="M82 228 Q110 235 138 228" fill="none" stroke="#c9a66b" stroke-width="3" stroke-linecap="round" />
+    <rect x="106" y="234" width="6" height="204" rx="3" fill="#6c5748" />
+    <rect x="76" y="436" width="66" height="12" rx="6" fill="#6c5748" />
+  </g>
+
+    <g>
+      <rect x="56" y="426" width="52" height="11" rx="3" fill="#8c9a8a" />
+      <rect x="62" y="414" width="44" height="12" rx="3" fill="#d3b79a" />
+      <rect x="54" y="402" width="57" height="12" rx="3" fill="#6f7d99" />
+    </g>
+
+  <ellipse cx="314" cy="467" rx="156" ry="16" fill="#5e4335" opacity=".13" />
+  <g transform="translate(174 194)">
+    <rect x="38" y="0" width="216" height="206" rx="96" fill="url(#chair-back)" />
+    <rect x="142" y="42" width="96" height="94" rx="32" fill="#71809e" transform="rotate(8 190 89)" />
+    <path d="M162 76 C185 91 208 92 230 79" fill="none" stroke="#9ca8bf" stroke-width="3" stroke-linecap="round" opacity=".65" />
+    <rect x="-16" y="112" width="64" height="130" rx="30" fill="#b68f77" />
+    <rect x="244" y="112" width="64" height="130" rx="30" fill="#b68f77" />
+    <rect x="2" y="157" width="282" height="92" rx="42" fill="url(#chair-seat)" />
+    <path
+      d="M236 157 C276 158 293 198 285 257 C261 250 244 256 225 270 C230 226 220 191 236 157Z"
+      fill="#ece1d3"
+      opacity=".96"
+    />
+    <path d="M250 174 C268 200 274 225 267 249" fill="none" stroke="#d1c1ae" stroke-width="3" stroke-linecap="round" />
+    <rect x="48" y="259" width="14" height="35" rx="7" fill="#5d493d" />
+    <rect x="228" y="259" width="14" height="35" rx="7" fill="#5d493d" />
+  </g>
+
+  <g>
+    <ellipse cx="738" cy="453" rx="36" ry="7" fill="#5e4335" opacity=".12" />
+    <path d="M711 396 H765 L755 447 H721Z" fill="#b78e76" />
+    <rect x="706" y="391" width="64" height="11" rx="5" fill="#c79e84" />
+    <path d="M738 395 C716 366 716 335 727 311 C742 335 746 368 738 395Z" fill="#68836e" />
+    <path d="M738 394 C730 356 706 337 688 338 C695 364 713 382 738 394Z" fill="#7f987f" />
+    <path d="M738 394 C750 357 773 342 790 344 C787 366 768 383 738 394Z" fill="#5e7865" />
+    <path d="M736 340 C727 309 731 285 742 268 C752 293 752 320 740 342Z" fill="#7c957e" />
+  </g>
+</svg>

@@ -1,56 +1,96 @@
 import {
-  Bookmark,
-  Film,
-  Link2,
-  Music2,
+  Check,
+  Info,
+  LibraryBig,
   Plus,
-  ShoppingBag,
+  RotateCcw,
+  SearchX,
+  X,
 } from 'lucide-react'
-import { Link } from 'react-router'
+import { useMemo, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { LibraryFilters } from '@/components/memories/LibraryFilters'
+import { MemorySection } from '@/components/memories/MemorySection'
+import { EmptyState } from '@/components/shared/EmptyState'
 import { PageIntro } from '@/components/shared/PageIntro'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { useMemories } from '@/hooks/useMemories'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import {
+  EMPTY_MEMORY_FILTERS,
+  filterMemories,
+  getMemoryCategories,
+  sortMemoriesNewestFirst,
+  type MemoryFilters,
+} from '@/lib/library-filters'
+import { WORKFLOW_META } from '@/lib/memory-meta'
 import { addMemoryPath } from '@/lib/navigation'
-import { cn } from '@/lib/utils'
+import { WORKFLOW_STATES } from '@/types/memory'
 
-const floatingMemories = [
-  { icon: Film, position: 'top-[11%] left-[6%] -rotate-6' },
-  { icon: Music2, position: 'top-[7%] right-[6%] rotate-6' },
-  { icon: ShoppingBag, position: 'bottom-[12%] left-[5%] rotate-3' },
-  { icon: Link2, position: 'bottom-[6%] right-[7%] -rotate-6' },
-]
+function getCreatedMemoryId(state: unknown): string | null {
+  if (
+    typeof state !== 'object' ||
+    state === null ||
+    !('createdMemoryId' in state)
+  ) {
+    return null
+  }
 
-function MemoryIllustration({ className }: { className?: string }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        'relative mx-auto aspect-square w-full max-w-[13rem] sm:max-w-[16rem]',
-        className,
-      )}
-    >
-      <div className="absolute inset-[22%] rounded-[2.75rem] bg-brand/15 blur-2xl" />
-      <div className="absolute top-1/2 left-1/2 z-10 flex size-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[1.6rem] bg-brand text-white shadow-float sm:size-24 sm:rounded-[1.9rem]">
-        <Bookmark className="size-8 sm:size-9" strokeWidth={1.9} />
-      </div>
-      {floatingMemories.map(({ icon: Icon, position }) => (
-        <div
-          key={position}
-          className={cn(
-            'absolute flex size-12 items-center justify-center rounded-2xl border border-border bg-card text-muted-foreground shadow-float sm:size-14',
-            position,
-          )}
-        >
-          <Icon className="size-5 sm:size-[1.35rem]" strokeWidth={1.8} />
-        </div>
-      ))}
-    </div>
-  )
+  return typeof state.createdMemoryId === 'string'
+    ? state.createdMemoryId
+    : null
 }
+
+const actionButtonClassName =
+  'h-11 w-full gap-2 rounded-xl px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring sm:w-auto'
 
 export function LibraryPage() {
   usePageTitle('Library')
+
+  const { memories, toggleFavorite } = useMemories()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const createdMemoryId = getCreatedMemoryId(location.state)
+  const createdMemory =
+    memories.find((memory) => memory.id === createdMemoryId) ?? null
+  const [noticeVisible, setNoticeVisible] = useState(createdMemory !== null)
+  const [filters, setFilters] = useState<MemoryFilters>(() => ({
+    ...EMPTY_MEMORY_FILTERS,
+    workflowState: createdMemory?.workflowState ?? 'all',
+  }))
+
+  const categories = useMemo(() => getMemoryCategories(memories), [memories])
+  const visibleMemories = useMemo(
+    () => sortMemoriesNewestFirst(filterMemories(memories, filters)),
+    [memories, filters],
+  )
+  const visibleWorkflowStates =
+    filters.workflowState === 'all'
+      ? WORKFLOW_STATES
+      : [filters.workflowState]
+  const sections = visibleWorkflowStates.map((state) => ({
+    state,
+    memories: visibleMemories.filter(
+      (memory) => memory.workflowState === state,
+    ),
+  }))
+  const newMemoryId =
+    noticeVisible && createdMemory ? createdMemory.id : null
+
+  const clearFilters = () => {
+    setFilters({ ...EMPTY_MEMORY_FILTERS })
+  }
+
+  const dismissNotice = () => {
+    setNoticeVisible(false)
+
+    if (createdMemoryId) {
+      navigate(`${location.pathname}${location.search}`, {
+        replace: true,
+        state: null,
+      })
+    }
+  }
 
   return (
     <>
@@ -59,35 +99,94 @@ export function LibraryPage() {
         description="A calm home for the films, music, ideas, and little discoveries you want to keep close."
       />
 
-      <Card className="relative mt-6 overflow-hidden rounded-[1.65rem] border border-border/80 bg-card py-0 shadow-soft ring-0 sm:mt-10 sm:rounded-[1.9rem]">
-        <div
+      <p className="mt-3 flex items-start gap-1.5 text-xs leading-5 text-muted-foreground sm:items-center">
+        <Info
+          className="mt-0.5 size-3.5 shrink-0 sm:mt-0"
+          strokeWidth={1.8}
           aria-hidden="true"
-          className="pointer-events-none absolute -top-28 -right-24 size-80 rounded-full bg-brand/10 blur-3xl"
         />
-        <CardContent className="relative grid items-center gap-6 px-5 py-8 sm:gap-8 sm:px-10 sm:py-12 xl:grid-cols-[minmax(0,1.05fr)_minmax(15rem,0.72fr)] xl:gap-12 xl:px-14 xl:py-14 2xl:px-16 2xl:py-16">
-          <div className="order-2 text-center xl:order-1 xl:text-left">
-            <h2 className="text-balance text-[1.65rem] leading-[1.15] font-semibold tracking-[-0.035em] text-foreground sm:text-4xl">
-              A blank page, in the best way.
-            </h2>
-            <p className="mx-auto mt-3.5 max-w-[34rem] text-pretty text-[0.95rem] leading-[1.65] text-muted-foreground sm:mt-4 sm:text-[0.975rem] sm:leading-7 xl:mx-0">
-              Start with a film to watch, a song to find again, or an idea you
-              don’t want to lose. Everything you keep will gather here, ready
-              when you need it.
-            </p>
-            <Button
-              asChild
-              className="mt-6 h-11 w-full gap-2 rounded-xl px-5 text-[0.9rem] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring sm:mt-7 sm:w-auto"
-            >
-              <Link to={addMemoryPath}>
-                <Plus className="size-4" aria-hidden="true" />
-                Add your first memory
-              </Link>
-            </Button>
-          </div>
+        This is an in-memory preview. Changes reset when you refresh.
+      </p>
 
-          <MemoryIllustration className="order-1 xl:order-2" />
-        </CardContent>
-      </Card>
+      {noticeVisible && createdMemory ? (
+        <div className="mt-5 flex items-start gap-3 rounded-2xl border border-brand/20 bg-accent px-4 py-3.5 sm:mt-6 sm:items-center">
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-primary ring-1 ring-brand/10"
+            aria-hidden="true"
+          >
+            <Check className="size-4" strokeWidth={2.2} />
+          </span>
+          <div className="min-w-0 flex-1" aria-live="polite">
+            <p className="text-sm font-medium text-foreground">
+              Memory added.
+            </p>
+            <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
+              “{createdMemory.title}” is now in{' '}
+              {WORKFLOW_META[createdMemory.workflowState].label}.
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="Dismiss memory added message"
+            onClick={dismissNotice}
+            className="-my-2 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-card/70 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
+
+      <LibraryFilters
+        filters={filters}
+        categories={categories}
+        onChange={setFilters}
+        onClear={clearFilters}
+      />
+
+      {memories.length === 0 ? (
+        <EmptyState
+          className="mt-8"
+          icon={LibraryBig}
+          title="Your library is ready for its first memory"
+          description="Add a film, a song, a useful link, or a small idea. It will be waiting for you here."
+        >
+          <Button asChild className={actionButtonClassName}>
+            <Link to={addMemoryPath}>
+              <Plus className="size-4" aria-hidden="true" />
+              Add a memory
+            </Link>
+          </Button>
+        </EmptyState>
+      ) : visibleMemories.length === 0 ? (
+        <EmptyState
+          className="mt-8"
+          icon={SearchX}
+          title="Nothing matches just yet"
+          description="Try a different word or loosen a filter — the memory may still be in your library."
+        >
+          <Button
+            type="button"
+            variant="outline"
+            onClick={clearFilters}
+            className={actionButtonClassName}
+          >
+            <RotateCcw className="size-4" aria-hidden="true" />
+            Clear search and filters
+          </Button>
+        </EmptyState>
+      ) : (
+        <div className="mt-8 space-y-11 sm:mt-10">
+          {sections.map(({ state, memories: sectionMemories }) => (
+            <MemorySection
+              key={state}
+              state={state}
+              memories={sectionMemories}
+              onToggleFavorite={toggleFavorite}
+              newMemoryId={newMemoryId}
+            />
+          ))}
+        </div>
+      )}
     </>
   )
 }
