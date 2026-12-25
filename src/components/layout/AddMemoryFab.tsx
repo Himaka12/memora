@@ -60,13 +60,12 @@ export function AddMemoryFab() {
         aria-controls={menuId}
         onClick={() => setIsOpen((open) => !open)}
         className={cn(
-          'inline-flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_18px_38px_-14px_rgba(198,95,11,0.55)] ring-1 ring-primary-foreground/15 transition-[transform,background-color,box-shadow] duration-300 ease-out hover:scale-[1.04] hover:bg-primary/90 hover:shadow-[0_22px_46px_-14px_rgba(198,95,11,0.65)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 lg:size-14',
-          isOpen && 'ring-4 ring-brand/25',
+          'inline-flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_18px_38px_-14px_rgba(198,95,11,0.55)] ring-1 ring-primary-foreground/15 transition-[transform,background-color] duration-200 ease-out will-change-transform hover:scale-[1.03] hover:bg-primary/90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 lg:size-14',
         )}
       >
         <Plus
           className={cn(
-            'size-6 transition-transform duration-300 ease-out motion-reduce:transition-none',
+            'size-6 will-change-transform transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
             isOpen && 'rotate-45',
           )}
           strokeWidth={2.2}
@@ -80,10 +79,8 @@ export function AddMemoryFab() {
         aria-label="Choose a memory type"
         aria-hidden={!isOpen}
         className={cn(
-          'absolute right-0 bottom-[calc(100%+0.75rem)] z-50 flex max-h-[calc(100dvh-12rem)] w-max max-w-[calc(100vw-2rem)] origin-bottom-right flex-col items-end gap-1.5 overflow-y-auto overscroll-contain pr-1 pb-1 transition-[opacity,transform,visibility] duration-300 ease-out sm:gap-2',
-          isOpen
-            ? 'visible translate-y-0 scale-100 opacity-100'
-            : 'pointer-events-none invisible translate-y-2 scale-95 opacity-0',
+          'no-scrollbar absolute right-0 bottom-[calc(100%+0.75rem)] z-50 flex max-h-[calc(100dvh-12rem)] w-max max-w-[calc(100vw-2rem)] flex-col items-end gap-1.5 overflow-y-auto overscroll-contain pr-1 pb-1 sm:gap-2',
+          isOpen ? 'pointer-events-auto' : 'pointer-events-none',
         )}
       >
         {quickMemoryTypes.map((memoryType, index) => {
@@ -98,12 +95,12 @@ export function AddMemoryFab() {
               onClick={() => setIsOpen(false)}
               style={{
                 transitionDelay: isOpen
-                  ? `${(quickMemoryTypes.length - 1 - index) * 25}ms`
-                  : '0ms',
+                  ? `${(quickMemoryTypes.length - 1 - index) * 30}ms, ${(quickMemoryTypes.length - 1 - index) * 30}ms, 0ms, 0ms`
+                  : '0ms, 0ms, 0ms, 0ms',
               }}
               className={cn(
-                'inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border/80 bg-card/95 px-3 pr-4 text-xs font-semibold text-foreground shadow-[0_10px_28px_-12px_rgba(0,0,0,0.35)] backdrop-blur-xl transition-[transform,background-color,border-color] duration-200 ease-out hover:border-brand/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary motion-reduce:transition-none sm:h-10 sm:gap-2.5 sm:px-3.5 sm:text-sm',
-                isOpen ? 'translate-y-0' : 'translate-y-2',
+                'inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border/80 bg-card px-3 pr-4 text-xs font-semibold text-foreground shadow-[0_10px_28px_-12px_rgba(0,0,0,0.35)] transition-[transform,opacity,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform hover:border-brand/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary motion-reduce:transition-none sm:h-10 sm:gap-2.5 sm:px-3.5 sm:text-sm',
+                isOpen ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0',
               )}
             >
               <span

@@ -146,6 +146,17 @@
   }
 }
 
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 html.theme-changing,
 html.theme-changing *,
 html.theme-changing *::before,
