@@ -95,12 +95,14 @@ export function AddMemoryFab() {
               onClick={() => setIsOpen(false)}
               style={{
                 transitionDelay: isOpen
-                  ? `${(quickMemoryTypes.length - 1 - index) * 30}ms, ${(quickMemoryTypes.length - 1 - index) * 30}ms, 0ms, 0ms`
+                  ? `${(quickMemoryTypes.length - 1 - index) * 28}ms, ${(quickMemoryTypes.length - 1 - index) * 28}ms, 0ms, 0ms`
                   : '0ms, 0ms, 0ms, 0ms',
               }}
               className={cn(
-                'inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border/80 bg-card px-3 pr-4 text-xs font-semibold text-foreground shadow-[0_10px_28px_-12px_rgba(0,0,0,0.35)] transition-[transform,opacity,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform hover:border-brand/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary motion-reduce:transition-none sm:h-10 sm:gap-2.5 sm:px-3.5 sm:text-sm',
-                isOpen ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0',
+                'inline-flex h-9 shrink-0 origin-bottom-right items-center gap-2 whitespace-nowrap rounded-full border border-border/80 bg-card px-3 pr-4 text-xs font-semibold text-foreground shadow-[0_10px_28px_-12px_rgba(0,0,0,0.35)] transition-[transform,opacity,background-color,border-color] duration-[380ms] ease-[cubic-bezier(0.34,1.3,0.64,1)] will-change-[transform,opacity] hover:border-brand/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary motion-reduce:transition-none sm:h-10 sm:gap-2.5 sm:px-3.5 sm:text-sm',
+                isOpen
+                  ? 'translate-y-0 scale-100 opacity-100'
+                  : 'translate-y-2 scale-[0.82] opacity-0',
               )}
             >
               <span
