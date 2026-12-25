@@ -1,75 +1,84 @@
-# React + TypeScript + Vite
+# MEMORA
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+MEMORA is a personal life library: a calm place to keep the films, music,
+products, links, ideas, and other discoveries you want to remember.
 
-Currently, two official plugins are available:
+## Current milestone
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Milestone 1 — Frontend foundation and responsive app shell**
 
-## React Compiler
+This milestone includes:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React, TypeScript in strict mode, and Vite
+- Tailwind CSS v4 with MEMORA design tokens
+- shadcn/ui (Radix base, Nova preset) with Button and Card components
+- React Router routes for Library, Collections, Add a memory, and unknown pages
+- A desktop sidebar and a separate mobile bottom navigation
+- A responsive Library empty state and simple placeholder pages
 
-## Expanding the ESLint configuration
+Not included yet: authentication, Supabase, saving records, image uploads,
+offline data, and PWA installation. The Collections and Add pages are
+intentionally UI-only for now.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Stack
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- [React](https://react.dev/) and [TypeScript](https://www.typescriptlang.org/)
+- [Vite](https://vite.dev/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [shadcn/ui](https://ui.shadcn.com/) with Radix primitives
+- [React Router](https://reactrouter.com/)
+- [Lucide](https://lucide.dev/) icons
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Getting started
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Use Node.js 22.22 or newer.
 
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Open the local URL printed by Vite (normally `http://localhost:5173`).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the local development server |
+| `npm run lint` | Check the code with ESLint |
+| `npm run build` | Type-check and create the production build |
+| `npm run preview` | Preview the production build locally |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Project structure
 
+```text
+src/
+├── components/
+│   ├── layout/       App shell and brand mark
+│   ├── shared/       Reusable page heading and empty state
+│   └── ui/           shadcn/ui components we own and can customize
+├── hooks/            Small reusable React hooks
+├── lib/              Navigation definitions and class-name utility
+├── pages/            One file per route
+├── App.tsx           Router configuration
+├── index.css         Tailwind import, design tokens, and base styles
+└── main.tsx          React entry point
 ```
+
+The `@/` import alias points to `src/`. For example, `@/components/ui/button`
+means `src/components/ui/button.tsx`.
+
+## Design tokens
+
+Design tokens live in [src/index.css](src/index.css). They define the palette,
+typography, radii, shadows, and layout widths used by the app.
+
+The palette follows the initial MEMORA direction. The secondary text and
+primary action colours are slightly deeper than the initial swatches so text
+remains readable against light backgrounds (WCAG AA contrast).
+
+## Important notes
+
+- Nothing is saved yet. There is no backend or permanent browser storage.
+- The mobile bottom navigation is fixed near the bottom of the screen and
+  accounts for the iPhone home indicator area. PWA installability is not set up.
+- The dev server and production build are the current verification steps.
+  Automated tests can be added when there is real application logic to test.
