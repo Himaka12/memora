@@ -4,13 +4,31 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#F8F9FB" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#FAF8F4" />
+    <meta name="color-scheme" content="light dark" />
     <meta
       name="description"
       content="MEMORA is a personal life library for keeping the films, music, products, links, and ideas you want to remember."
     />
     <title>MEMORA — Your personal life library</title>
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('memora-theme')
+        const prefersDark = window.matchMedia(
+          '(prefers-color-scheme: dark)',
+        ).matches
+        const useDarkTheme =
+          savedTheme === 'dark' || (!savedTheme && prefersDark)
+        if (useDarkTheme) {
+          document.documentElement.classList.add('dark')
+        }
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute('content', useDarkTheme ? '#000000' : '#faf8f4')
+      } catch (error) {
+        // Use the light theme when browser storage is unavailable.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

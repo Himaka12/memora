@@ -24,7 +24,7 @@ export function NotFoundPage() {
           asChild
           className="h-11 w-full gap-2 rounded-xl px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring sm:w-auto"
         >
-          <Link to="/">
+          <Link to="/library">
             <ArrowLeft className="size-4" aria-hidden="true" />
             Back to library
           </Link>

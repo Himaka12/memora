@@ -22,60 +22,63 @@ type MemoryTypeMeta = {
   toneClassName: string
 }
 
+const WARM_TONE_CLASS =
+  'bg-[#f7ecd1] text-[#88631a] dark:bg-[#2b2314] dark:text-[#e0bf73]'
+
 export const MEMORY_TYPE_META: Record<MemoryType, MemoryTypeMeta> = {
   image: {
     label: 'Image',
     pluralLabel: 'Images',
     icon: ImageIcon,
-    toneClassName: 'bg-[#eaf0fb] text-[#536da8]',
+    toneClassName: WARM_TONE_CLASS,
   },
   link: {
     label: 'Link',
     pluralLabel: 'Links',
     icon: Link2,
-    toneClassName: 'bg-[#edf2fc] text-[#546b9d]',
+    toneClassName: WARM_TONE_CLASS,
   },
   note: {
     label: 'Note',
     pluralLabel: 'Notes',
     icon: StickyNote,
-    toneClassName: 'bg-[#f6f1e8] text-[#8d7147]',
+    toneClassName: WARM_TONE_CLASS,
   },
   idea: {
     label: 'Idea',
     pluralLabel: 'Ideas',
     icon: Lightbulb,
-    toneClassName: 'bg-[#f6f0df] text-[#94753a]',
+    toneClassName: WARM_TONE_CLASS,
   },
   movie: {
     label: 'Movie',
     pluralLabel: 'Movies',
     icon: Film,
-    toneClassName: 'bg-[#f0ebfa] text-[#715f9c]',
+    toneClassName: WARM_TONE_CLASS,
   },
   tv_show: {
     label: 'TV show',
     pluralLabel: 'TV shows',
     icon: Tv,
-    toneClassName: 'bg-[#edf0fa] text-[#5a6eac]',
+    toneClassName: WARM_TONE_CLASS,
   },
   music: {
     label: 'Music',
     pluralLabel: 'Music',
     icon: Music2,
-    toneClassName: 'bg-[#e9f3f6] text-[#4a7b8a]',
+    toneClassName: WARM_TONE_CLASS,
   },
   product: {
     label: 'Product',
     pluralLabel: 'Products',
     icon: ShoppingBag,
-    toneClassName: 'bg-[#ecf4ee] text-[#54765d]',
+    toneClassName: WARM_TONE_CLASS,
   },
   other: {
     label: 'Other',
     pluralLabel: 'Other',
     icon: Shapes,
-    toneClassName: 'bg-[#f0f2f5] text-[#647083]',
+    toneClassName: WARM_TONE_CLASS,
   },
 }
 
@@ -97,7 +100,7 @@ export const WORKFLOW_META: Record<WorkflowState, WorkflowMeta> = {
     label: 'Organized',
     description: 'Sorted and ready when you need them.',
     icon: CircleCheckBig,
-    toneClassName: 'bg-[#ecf4ee] text-[#54765d]',
+    toneClassName: WARM_TONE_CLASS,
   },
   archived: {
     label: 'Archived',

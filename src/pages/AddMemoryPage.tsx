@@ -2,6 +2,7 @@ import {
   ChevronDown,
   ImagePlus,
   Info,
+  LoaderCircle,
   Plus,
   X,
 } from 'lucide-react'
@@ -12,7 +13,7 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { PageIntro } from '@/components/shared/PageIntro'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -20,6 +21,10 @@ import { useMemories } from '@/hooks/useMemories'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { getMemoryCategories } from '@/lib/library-filters'
 import { MEMORY_TYPE_META, WORKFLOW_META } from '@/lib/memory-meta'
+import {
+  COVER_FILE_ACCEPT,
+  getCoverFileError,
+} from '@/lib/memory-repository'
 import type { CreatedMemoryLocationState } from '@/lib/navigation'
 import { cn } from '@/lib/utils'
 import {
@@ -27,8 +32,8 @@ import {
   WORKFLOW_STATES,
   isMemoryType,
   isWorkflowState,
+  type MemoryInput,
   type MemoryType,
-  type NewMemoryInput,
   type WorkflowState,
 } from '@/types/memory'
 
@@ -38,6 +43,7 @@ type MemoryFormState = {
   itemType: MemoryType
   category: string
   tags: string
+  personalNotes: string
   sourceUrl: string
   workflowState: WorkflowState
 }
@@ -48,11 +54,10 @@ type MemoryFormErrors = {
 }
 
 type ImagePreview = {
+  file: File
   dataUrl: string
   fileName: string
 }
-
-const MAX_IMAGE_SIZE_BYTES = 8 * 1024 * 1024
 
 const EMPTY_FORM: MemoryFormState = {
   title: '',
@@ -60,8 +65,21 @@ const EMPTY_FORM: MemoryFormState = {
   itemType: 'note',
   category: '',
   tags: '',
+  personalNotes: '',
   sourceUrl: '',
   workflowState: 'inbox',
+}
+
+function getInitialForm(search: string): MemoryFormState {
+  const requestedType = new URLSearchParams(search).get('type')
+
+  return {
+    ...EMPTY_FORM,
+    itemType:
+      requestedType && isMemoryType(requestedType)
+        ? requestedType
+        : EMPTY_FORM.itemType,
+  }
 }
 
 const fieldClassName =
@@ -117,12 +135,17 @@ export function AddMemoryPage() {
 
   const { memories, addMemory } = useMemories()
   const navigate = useNavigate()
+  const location = useLocation()
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [form, setForm] = useState<MemoryFormState>(EMPTY_FORM)
+  const [form, setForm] = useState<MemoryFormState>(() =>
+    getInitialForm(location.search),
+  )
   const [errors, setErrors] = useState<MemoryFormErrors>({})
   const [imagePreview, setImagePreview] = useState<ImagePreview | null>(null)
   const [imageError, setImageError] = useState<string | null>(null)
   const [isReadingImage, setIsReadingImage] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const categories = useMemo(() => getMemoryCategories(memories), [memories])
 
   const updateField = <K extends keyof MemoryFormState>(
@@ -130,6 +153,7 @@ export function AddMemoryPage() {
     value: MemoryFormState[K],
   ) => {
     setForm((current) => ({ ...current, [field]: value }))
+    setSaveError(null)
 
     if (field === 'title') {
       setErrors((current) =>
@@ -156,13 +180,10 @@ export function AddMemoryPage() {
 
     setImageError(null)
 
-    if (file.type && !file.type.startsWith('image/')) {
-      setImageError('Choose an image file from Photos or your device.')
-      return
-    }
+    const validationError = getCoverFileError(file)
 
-    if (file.size > MAX_IMAGE_SIZE_BYTES) {
-      setImageError('Choose an image smaller than 8 MB.')
+    if (validationError) {
+      setImageError(validationError)
       return
     }
 
@@ -175,7 +196,11 @@ export function AddMemoryPage() {
       setIsReadingImage(false)
 
       if (typeof reader.result === 'string') {
-        setImagePreview({ dataUrl: reader.result, fileName: file.name })
+        setImagePreview({
+          file,
+          dataUrl: reader.result,
+          fileName: file.name,
+        })
       } else {
         setImageError('We couldn’t read that image. Try another one.')
       }
@@ -195,15 +220,16 @@ export function AddMemoryPage() {
     setIsReadingImage(false)
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    if (isReadingImage) {
+    if (isReadingImage || isSaving) {
       return
     }
 
     const nextErrors = validateForm(form)
     setErrors(nextErrors)
+    setSaveError(null)
 
     if (nextErrors.title || nextErrors.sourceUrl) {
       document
@@ -214,23 +240,37 @@ export function AddMemoryPage() {
       return
     }
 
-    const input: NewMemoryInput = {
+    const input: MemoryInput = {
       title: form.title.trim(),
       description: form.description.trim(),
       itemType: form.itemType,
-      category: form.category.trim() || 'Uncategorized',
+      category: form.category.trim(),
       tags: parseTags(form.tags),
-      personalNotes: '',
+      personalNotes: form.personalNotes.trim(),
       sourceUrl: form.sourceUrl.trim() || null,
-      imageUrl: imagePreview?.dataUrl ?? null,
       workflowState: form.workflowState,
-    }
-    const memory = addMemory(input)
-    const locationState: CreatedMemoryLocationState = {
-      createdMemoryId: memory.id,
+      status: null,
+      rating: null,
     }
 
-    navigate('/', { state: locationState })
+    setIsSaving(true)
+
+    try {
+      const result = await addMemory(input, imagePreview?.file ?? null)
+      const locationState: CreatedMemoryLocationState = {
+        createdMemoryId: result.memory.id,
+        createdMemoryWarning: result.warning,
+      }
+
+      navigate('/library', { state: locationState })
+    } catch (error) {
+      setSaveError(
+        error instanceof Error
+          ? error.message
+          : 'We couldn’t save this memory. Please try again.',
+      )
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -246,8 +286,7 @@ export function AddMemoryPage() {
           strokeWidth={1.8}
           aria-hidden="true"
         />
-        Memories live in memory for this visit only. Refreshing resets the
-        library.
+        Your memory will be saved privately to your account.
       </p>
 
       <Card className="mt-6 max-w-4xl overflow-hidden rounded-[1.75rem] border border-border/80 bg-card py-0 shadow-soft ring-0 sm:mt-8 sm:rounded-[1.9rem]">
@@ -256,8 +295,18 @@ export function AddMemoryPage() {
             noValidate
             onSubmit={handleSubmit}
             aria-label="Add a memory"
+            aria-busy={isSaving}
             className="space-y-6"
           >
+            {saveError ? (
+              <div
+                role="alert"
+                className="rounded-2xl border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-sm leading-6 text-destructive"
+              >
+                {saveError}
+              </div>
+            ) : null}
+
             <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_14rem]">
               <div>
                 <div className="flex items-baseline justify-between gap-3">
@@ -359,6 +408,34 @@ export function AddMemoryPage() {
                 className={cn(
                   fieldClassName,
                   'mt-2 min-h-28 resize-y py-3 leading-6',
+                )}
+              />
+            </div>
+
+            <div>
+              <div className="flex items-baseline justify-between gap-3">
+                <label
+                  htmlFor="memory-personal-notes"
+                  className="text-sm font-medium text-foreground"
+                >
+                  Personal notes
+                </label>
+                <span className="text-xs font-normal text-muted-foreground">
+                  Optional
+                </span>
+              </div>
+              <textarea
+                id="memory-personal-notes"
+                value={form.personalNotes}
+                onChange={(event) =>
+                  updateField('personalNotes', event.target.value)
+                }
+                placeholder="Notes just for you — why this matters, what to try next…"
+                rows={3}
+                maxLength={2000}
+                className={cn(
+                  fieldClassName,
+                  'mt-2 min-h-24 resize-y py-3 leading-6',
                 )}
               />
             </div>
@@ -533,7 +610,7 @@ export function AddMemoryPage() {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept={COVER_FILE_ACCEPT}
                 className="hidden"
                 onChange={handleImageChange}
                 aria-hidden="true"
@@ -561,8 +638,7 @@ export function AddMemoryPage() {
                         {imagePreview.fileName}
                       </p>
                       <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                        Temporary preview — not uploaded. It disappears when
-                        you refresh.
+                        Preview only — the image is uploaded when you save.
                       </p>
                       <div className="mt-1 flex items-center gap-1">
                         <button
@@ -610,7 +686,7 @@ export function AddMemoryPage() {
                       Choose a cover image
                     </span>
                     <span className="mt-1 text-xs text-muted-foreground">
-                      From Photos or your device
+                      JPEG, PNG, WebP, GIF or AVIF up to 8 MB
                     </span>
                   </button>
                 )}
@@ -621,7 +697,7 @@ export function AddMemoryPage() {
                   id="memory-image-help"
                   className="mt-2 text-xs leading-5 text-muted-foreground"
                 >
-                  Optional. The preview stays in memory for this visit only.
+                  Optional. The cover is saved privately with this memory.
                 </p>
               ) : null}
 
@@ -642,15 +718,22 @@ export function AddMemoryPage() {
                 variant="outline"
                 className="h-11 w-full gap-2 rounded-xl px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring sm:w-auto"
               >
-                <Link to="/">Cancel</Link>
+                <Link to="/library">Cancel</Link>
               </Button>
               <Button
                 type="submit"
-                disabled={isReadingImage}
+                disabled={isReadingImage || isSaving}
                 className="h-11 w-full gap-2 rounded-xl px-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring sm:w-auto"
               >
-                <Plus className="size-4" aria-hidden="true" />
-                Save to library
+                {isSaving ? (
+                  <LoaderCircle
+                    className="size-4 animate-spin"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Plus className="size-4" aria-hidden="true" />
+                )}
+                {isSaving ? 'Saving memory…' : 'Save to library'}
               </Button>
             </div>
           </form>

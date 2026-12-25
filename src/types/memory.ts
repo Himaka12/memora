@@ -41,7 +41,7 @@ export type Memory = {
   createdAt: string
 }
 
-export type NewMemoryInput = Pick<
+export type MemoryInput = Pick<
   Memory,
   | 'title'
   | 'description'
@@ -50,6 +50,7 @@ export type NewMemoryInput = Pick<
   | 'tags'
   | 'personalNotes'
   | 'sourceUrl'
-  | 'imageUrl'
   | 'workflowState'
+  | 'status'
+  | 'rating'
 >

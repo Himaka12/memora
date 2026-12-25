@@ -41,9 +41,9 @@ export function MemoryCover({ memory, className }: MemoryCoverProps) {
         >
           <span
             aria-hidden="true"
-            className="absolute -right-10 -bottom-14 size-44 rounded-full bg-white/35 blur-2xl"
+            className="absolute -right-10 -bottom-14 size-44 rounded-full bg-white/35 blur-2xl dark:bg-white/10"
           />
-          <span className="relative flex size-16 items-center justify-center rounded-2xl bg-white/60 shadow-[0_12px_30px_-16px_rgba(32,33,36,0.35)] ring-1 ring-black/5">
+          <span className="relative flex size-16 items-center justify-center rounded-2xl bg-white/60 shadow-[0_12px_30px_-16px_rgba(32,33,36,0.35)] ring-1 ring-black/5 dark:bg-white/10 dark:shadow-none dark:ring-white/10">
             <TypeIcon
               className="size-7"
               strokeWidth={1.65}

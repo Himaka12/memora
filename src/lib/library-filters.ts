@@ -73,7 +73,11 @@ export function sortMemoriesNewestFirst(
 }
 
 export function getMemoryCategories(memories: readonly Memory[]): string[] {
-  return Array.from(new Set(memories.map((memory) => memory.category))).sort(
-    (first, second) => first.localeCompare(second),
-  )
+  return Array.from(
+    new Set(
+      memories
+        .map((memory) => memory.category.trim())
+        .filter((category) => category.length > 0),
+    ),
+  ).sort((first, second) => first.localeCompare(second))
 }

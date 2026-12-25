@@ -1,10 +1,12 @@
 import {
   Check,
-  Info,
+  CircleAlert,
   LibraryBig,
+  LoaderCircle,
   Plus,
   RotateCcw,
   SearchX,
+  ShieldCheck,
   X,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -41,16 +43,37 @@ function getCreatedMemoryId(state: unknown): string | null {
     : null
 }
 
+function getCreatedMemoryWarning(state: unknown): string | null {
+  if (
+    typeof state !== 'object' ||
+    state === null ||
+    !('createdMemoryWarning' in state)
+  ) {
+    return null
+  }
+
+  return typeof state.createdMemoryWarning === 'string'
+    ? state.createdMemoryWarning
+    : null
+}
+
 const actionButtonClassName =
   'h-11 w-full gap-2 rounded-xl px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring sm:w-auto'
 
 export function LibraryPage() {
   usePageTitle('Library')
 
-  const { memories, toggleFavorite } = useMemories()
+  const {
+    memories,
+    toggleFavorite,
+    isLoading,
+    error,
+    refreshLibrary,
+  } = useMemories()
   const location = useLocation()
   const navigate = useNavigate()
   const createdMemoryId = getCreatedMemoryId(location.state)
+  const createdMemoryWarning = getCreatedMemoryWarning(location.state)
   const createdMemory =
     memories.find((memory) => memory.id === createdMemoryId) ?? null
   const [noticeVisible, setNoticeVisible] = useState(createdMemory !== null)
@@ -92,6 +115,14 @@ export function LibraryPage() {
     }
   }
 
+  const handleToggleFavorite = (memoryId: string) => {
+    void toggleFavorite(memoryId).catch(() => undefined)
+  }
+
+  const handleRetry = () => {
+    void refreshLibrary().catch(() => undefined)
+  }
+
   return (
     <>
       <PageIntro
@@ -100,12 +131,12 @@ export function LibraryPage() {
       />
 
       <p className="mt-3 flex items-start gap-1.5 text-xs leading-5 text-muted-foreground sm:items-center">
-        <Info
+        <ShieldCheck
           className="mt-0.5 size-3.5 shrink-0 sm:mt-0"
           strokeWidth={1.8}
           aria-hidden="true"
         />
-        This is an in-memory preview. Changes reset when you refresh.
+        Your memories are saved privately to your account.
       </p>
 
       {noticeVisible && createdMemory ? (
@@ -124,6 +155,14 @@ export function LibraryPage() {
               “{createdMemory.title}” is now in{' '}
               {WORKFLOW_META[createdMemory.workflowState].label}.
             </p>
+            {createdMemoryWarning ? (
+              <p
+                role="alert"
+                className="mt-1 text-xs leading-5 text-destructive"
+              >
+                {createdMemoryWarning}
+              </p>
+            ) : null}
           </div>
           <button
             type="button"
@@ -136,14 +175,46 @@ export function LibraryPage() {
         </div>
       ) : null}
 
-      <LibraryFilters
-        filters={filters}
-        categories={categories}
-        onChange={setFilters}
-        onClear={clearFilters}
-      />
+      {isLoading ? (
+        <div
+          role="status"
+          className="mt-8 flex min-h-44 flex-col items-center justify-center gap-3 rounded-[1.75rem] border border-border/80 bg-card px-5 text-center shadow-soft sm:mt-10"
+        >
+          <LoaderCircle
+            className="size-5 animate-spin text-brand"
+            strokeWidth={1.8}
+            aria-hidden="true"
+          />
+          <p className="text-sm text-muted-foreground">
+            Opening your library…
+          </p>
+        </div>
+      ) : error && memories.length === 0 ? (
+        <EmptyState
+          className="mt-8"
+          icon={CircleAlert}
+          title="We couldn’t load your library"
+          description="Check your connection and try again. Your saved memories are safe."
+        >
+          <Button
+            type="button"
+            onClick={handleRetry}
+            className={actionButtonClassName}
+          >
+            <RotateCcw className="size-4" aria-hidden="true" />
+            Try again
+          </Button>
+        </EmptyState>
+      ) : (
+        <>
+          <LibraryFilters
+            filters={filters}
+            categories={categories}
+            onChange={setFilters}
+            onClear={clearFilters}
+          />
 
-      {memories.length === 0 ? (
+          {memories.length === 0 ? (
         <EmptyState
           className="mt-8"
           icon={LibraryBig}
@@ -157,7 +228,7 @@ export function LibraryPage() {
             </Link>
           </Button>
         </EmptyState>
-      ) : visibleMemories.length === 0 ? (
+          ) : visibleMemories.length === 0 ? (
         <EmptyState
           className="mt-8"
           icon={SearchX}
@@ -174,18 +245,20 @@ export function LibraryPage() {
             Clear search and filters
           </Button>
         </EmptyState>
-      ) : (
-        <div className="mt-8 space-y-11 sm:mt-10">
-          {sections.map(({ state, memories: sectionMemories }) => (
-            <MemorySection
-              key={state}
-              state={state}
-              memories={sectionMemories}
-              onToggleFavorite={toggleFavorite}
-              newMemoryId={newMemoryId}
-            />
-          ))}
-        </div>
+          ) : (
+            <div className="mt-8 space-y-11 sm:mt-10">
+              {sections.map(({ state, memories: sectionMemories }) => (
+                <MemorySection
+                  key={state}
+                  state={state}
+                  memories={sectionMemories}
+                  onToggleFavorite={handleToggleFavorite}
+                  newMemoryId={newMemoryId}
+                />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </>
   )

@@ -16,7 +16,13 @@ export function BrandLogo({ className }: BrandLogoProps) {
         className,
       )}
     >
-      <span className="flex size-9 items-center justify-center rounded-[0.8rem] bg-brand text-white shadow-[0_12px_24px_-12px_rgba(100,120,217,0.85)] transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none">
+      <span
+        className="flex size-9 items-center justify-center rounded-[0.8rem] text-white shadow-[0_12px_24px_-12px_rgba(198,95,11,0.55)] transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+        style={{
+          backgroundImage:
+            'linear-gradient(135deg, var(--brand), var(--sun))',
+        }}
+      >
         <Bookmark className="size-[1.05rem]" strokeWidth={2.1} aria-hidden="true" />
       </span>
       <span className="text-[0.8rem] font-semibold tracking-[0.22em] text-foreground">

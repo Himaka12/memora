@@ -1,6 +1,8 @@
 import { ExternalLink, Heart, Star } from 'lucide-react'
+import { Link } from 'react-router'
 import { MemoryCover } from '@/components/memories/MemoryCover'
 import { MEMORY_TYPE_META, formatMemoryStatus } from '@/lib/memory-meta'
+import { memoryDetailsPath } from '@/lib/navigation'
 import { cn } from '@/lib/utils'
 import type { Memory } from '@/types/memory'
 
@@ -49,7 +51,7 @@ export function MemoryCard({
     <article
       className={cn(
         'flex h-full flex-col overflow-hidden rounded-[1.4rem] border border-border/80 bg-card shadow-[0_1px_2px_0_rgba(32,33,36,0.02)]',
-        isNew && 'border-brand/40 shadow-[0_0_0_3px_rgba(100,120,217,0.14)]',
+        isNew && 'border-brand/40 shadow-[0_0_0_3px_rgba(211,148,22,0.2)]',
       )}
     >
       <div className="relative">
@@ -79,7 +81,12 @@ export function MemoryCard({
         </div>
 
         <h3 className="mt-2 line-clamp-3 text-pretty text-[1.06rem] leading-snug font-semibold tracking-[-0.02em] break-words text-foreground">
-          {memory.title}
+          <Link
+            to={memoryDetailsPath(memory.id)}
+            className="rounded-sm underline-offset-4 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary"
+          >
+            {memory.title}
+          </Link>
         </h3>
 
         {memory.description ? (
